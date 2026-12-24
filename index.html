@@ -115,6 +115,11 @@ main{width:90%;max-width:1250px;margin:auto;padding-bottom:60px}
  padding:20px;margin:20px 0;
 }
 .dashboard-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.login-box{max-width:430px;margin:22px auto;padding:24px;background:#fff0e8;border:1px solid #f1ddd4;border-radius:16px}
+.login-box h3{margin-top:0}.login-box .field{margin-bottom:10px}.login-message{font-size:13px;color:#a8332d;min-height:18px}
+.staff-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.staff-bar button{border:0;background:var(--navy);color:white;padding:9px 14px;border-radius:9px}
+
 .tab-btn{border:1px solid var(--line);background:white;color:var(--navy);padding:11px 17px;border-radius:10px;font-weight:bold}
 .tab-btn.active{background:var(--navy);color:white}
 .hidden{display:none!important}
@@ -140,7 +145,6 @@ footer p{color:#c6c0d4;font-size:13px}
 .menu-manager .wide{grid-column:1/-1}
 .menu-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .menu-list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.login-box{max-width:430px;margin:18px auto;padding:22px;background:var(--peach);border-radius:15px}.login-box h3{margin-top:0}.login-box .field{margin-bottom:10px}.login-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.logout-btn{border:0;border-radius:9px;padding:9px 13px;background:#ffe8e6;color:#a8332d;font-weight:bold}.staff-status{font-size:12px;color:var(--muted);margin:10px 0}
 .menu-list-row small{display:block;color:var(--muted);margin-top:4px}
 .danger-btn{border:0;border-radius:9px;padding:9px 13px;background:#ffe8e6;color:#a8332d;font-weight:bold;margin:4px 4px 0 0}
 @media(max-width:550px){.menu-manager{grid-template-columns:1fr}.menu-manager .wide{grid-column:auto}}
@@ -230,11 +234,25 @@ footer p{color:#c6c0d4;font-size:13px}
   <div class="section-head" style="margin-top:5px">
    <div><h2>Restaurant Dashboard</h2><p>Live order view for kitchen staff and restaurant owner.</p></div>
   </div>
-  <div class="dashboard-tabs">
-   <button class="tab-btn active" onclick="showDashboard('kitchen',this)">👨‍🍳 Kitchen</button>
-   <button class="tab-btn" onclick="showDashboard('admin',this)">📊 Business Overview</button>
-   <button class="tab-btn" onclick="showDashboard('menuAdmin',this)">🍽️ Menu Management</button>
+  <div id="staffLogin" class="login-box">
+   <h3>Staff Login</h3>
+   <p class="note">Restaurant staff ke liye login karein.</p>
+   <form id="staffLoginForm">
+    <label class="field-label" for="staffEmail">EMAIL</label>
+    <input class="field" id="staffEmail" type="email" autocomplete="username" required placeholder="Staff email">
+    <label class="field-label" for="staffPassword">PASSWORD</label>
+    <input class="field" id="staffPassword" type="password" autocomplete="current-password" required placeholder="Password">
+    <button class="primary-btn" id="staffLoginButton" type="submit">Login to Dashboard</button>
+    <p id="staffLoginMessage" class="login-message" aria-live="polite"></p>
+   </form>
   </div>
+  <div id="staffArea" class="hidden">
+   <div class="staff-bar"><span id="staffSignedIn">Staff dashboard</span><button type="button" onclick="staffLogout()">Logout</button></div>
+   <div class="dashboard-tabs">
+    <button class="tab-btn active" onclick="showDashboard('kitchen',this)">👨‍🍳 Kitchen</button>
+    <button class="tab-btn" onclick="showDashboard('admin',this)">📊 Business Overview</button>
+    <button class="tab-btn" onclick="showDashboard('menuAdmin',this)">🍽️ Menu Management</button>
+   </div>
   <div id="kitchen">
    <h3>Kitchen Orders</h3>
    <div id="kitchenOrders"></div>
@@ -265,6 +283,7 @@ footer p{color:#c6c0d4;font-size:13px}
    </div>
    <h3 style="margin-top:25px">Current Menu Items</h3>
    <div id="manageMenuList"></div>
+  </div>
   </div>
  </section>
 </main>
@@ -297,8 +316,8 @@ let cart={};
 let activeCategory="All";
 let orders=[];
 let loadingOrders=false;
-let editingMenuId=null;
 let staffSession=null;
+let editingMenuId=null;
 let categories=["All",...new Set(menu.map(x=>x.cat))];
 
 function money(value){return "₹"+Number(value||0).toLocaleString("en-IN");}
@@ -414,6 +433,7 @@ function clearMenuForm(){
  document.getElementById("saveMenuButton").innerText="＋ Save Food Item";
 }
 function editMenuItem(id){
+ if(!staffSession){showMessage("Please login as staff first.");return;}
  const item=menu.find(x=>String(x.id)===String(id));
  if(!item){showMessage("This item could not be found.");return;}
  editingMenuId=item.id;
@@ -426,6 +446,7 @@ function editMenuItem(id){
  document.getElementById("menuName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function saveMenuItem(){
+ if(!staffSession){showMessage("Please login as staff first.");return;}
  const name=document.getElementById("menuName").value.trim();
  const price=Number(document.getElementById("menuPrice").value);
  const category=document.getElementById("menuCategory").value.trim()||"Other";
@@ -453,6 +474,7 @@ async function saveMenuItem(){
  }finally{button.disabled=false;}
 }
 async function deleteMenuItem(id){
+ if(!staffSession){showMessage("Please login as staff first.");return;}
  const item=menu.find(x=>String(x.id)===String(id));
  if(!item)return;
  if(!confirm("Delete "+item.name+" from the menu?"))return;
@@ -475,6 +497,7 @@ function mapOrder(row){
  };
 }
 async function loadOrders(showErrors=false){
+ if(!staffSession)return;
  if(loadingOrders)return;
  loadingOrders=true;
  const {data,error}=await supabaseClient
@@ -519,7 +542,6 @@ async function placeOrder(){
 
   cart={};
   drawCart();
-  await loadOrders(true);
   showMessage("Your order has been placed successfully!");
  }catch(error){
   console.error("Order placement failed:",error);
@@ -530,6 +552,7 @@ async function placeOrder(){
  }
 }
 async function nextStatus(id){
+ if(!staffSession){showMessage("Please login as staff first.");return;}
  const order=orders.find(o=>o.id===String(id));
  if(!order)return;
  const states=["New","Preparing","Ready","Completed"];
@@ -553,8 +576,7 @@ function orderCard(o,showAction){
  </div>`;
 }
 function drawOrders(){
- document.getElementById("customerOrders").innerHTML=orders.length?
-  orders.slice(0,20).map(o=>orderCard(o,false)).join(""):'<div class="empty-state">Your orders will appear here.</div>';
+ document.getElementById("customerOrders").innerHTML='<div class="empty-state">Order placed! Please ask restaurant staff for your order status.</div>';
  document.getElementById("kitchenOrders").innerHTML=orders.length?
   orders.map(o=>orderCard(o,true)).join(""):'<div class="empty-state">No kitchen orders yet.</div>';
  document.getElementById("adminOrders").innerHTML=orders.length?
@@ -565,6 +587,7 @@ function drawOrders(){
 }
 function drawAll(){drawOrders();}
 function showDashboard(which,btn){
+ if(!staffSession)return;
  document.getElementById("kitchen").classList.toggle("hidden",which!=="kitchen");
  document.getElementById("admin").classList.toggle("hidden",which!=="admin");
  document.getElementById("menuAdmin").classList.toggle("hidden",which!=="menuAdmin");
@@ -573,62 +596,51 @@ function showDashboard(which,btn){
  btn.classList.add("active");
 }
 
-
 function setStaffSession(session){
-  staffSession=session;
-  const loggedIn=!!session;
-  document.getElementById("staffLogin").classList.toggle("hidden",loggedIn);
-  document.getElementById("staffArea").classList.toggle("hidden",!loggedIn);
-  if(loggedIn){
-    const email=session.user?.email||"Staff";
-    document.getElementById("staffSignedIn").innerText="Logged in: "+email;
-    loadOrders(false);
-    loadMenu();
-  }else{
-    orders=[];
-    drawAll();
-    document.getElementById("staffSignedIn").innerText="";
-  }
+ staffSession=session||null;
+ document.getElementById("staffLogin").classList.toggle("hidden",!!staffSession);
+ document.getElementById("staffArea").classList.toggle("hidden",!staffSession);
+ if(staffSession){
+  document.getElementById("staffSignedIn").innerText="Signed in: "+(staffSession.user.email||"Staff");
+  loadOrders(true);
+  loadMenu();
+ }else{
+  orders=[];
+  drawAll();
+  document.getElementById("staffSignedIn").innerText="";
+ }
 }
+
 document.getElementById("staffLoginForm").addEventListener("submit",async function(event){
-  event.preventDefault();
-  const button=document.getElementById("staffLoginButton");
-  const message=document.getElementById("loginMessage");
-  button.disabled=true;
-  button.innerText="Logging in...";
-  message.innerText="";
-  const email=document.getElementById("staffEmail").value.trim();
-  const password=document.getElementById("staffPassword").value;
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-  button.disabled=false;
-  button.innerText="Login";
-  if(error){
-    message.innerText="Login failed: "+error.message;
-    return;
-  }
-  message.innerText="Login successful.";
-  setStaffSession(data.session);
+ event.preventDefault();
+ const email=document.getElementById("staffEmail").value.trim();
+ const password=document.getElementById("staffPassword").value;
+ const button=document.getElementById("staffLoginButton");
+ const message=document.getElementById("staffLoginMessage");
+ button.disabled=true;message.innerText="Logging in...";
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ button.disabled=false;
+ if(error){message.innerText="Login failed: "+error.message;return;}
+ message.innerText="";
+ setStaffSession(data.session);
+ document.getElementById("staffPassword").value="";
 });
 async function staffLogout(){
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){showMessage("Logout nahi hua: "+error.message);return;}
-  setStaffSession(null);
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){showMessage("Logout nahi hua: "+error.message);return;}
+ setStaffSession(null);
 }
-supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  setStaffSession(session);
-});
-async function checkStaffLogin(){
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error){console.error("Session check failed:",error);return;}
-  setStaffSession(data.session);
-}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setStaffSession(session),0);});
 
-drawCategories();
-drawMenu();
-drawCart();
-loadMenu();
-checkStaffLogin();
-setInterval(()=>{if(staffSession)loadOrders(false);},5000);
+ drawCategories();
+ drawMenu();
+ drawCart();
+ loadMenu();
+ supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error)console.error("Session check failed:",error);
+  setStaffSession(data?.session||null);
+ });
+ setInterval(()=>{if(staffSession)loadOrders(false);},5000);
 </script>
 </body>
 </html>
