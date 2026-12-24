@@ -364,7 +364,13 @@ button.primary-btn,button.add-btn{background:#ff665e !important;color:#fff !impo
   <div class="section-head" style="margin-top:5px">
    <div><h2>My Order Status</h2><p>Track orders placed at this restaurant.</p></div>
   </div>
-  <div id="customerOrders"></div>
+  <div id="customerOrders">
+   <div class="track-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
+    <input class="field" id="trackingToken" type="text" placeholder="Enter your Order Tracking Code" style="max-width:360px">
+    <button class="primary-btn" type="button" onclick="trackMyOrder()">Track My Order</button>
+   </div>
+   <div id="trackingResult" style="margin-top:16px" aria-live="polite"></div>
+  </div>
  </section>
 
  <section class="panel">
@@ -678,7 +684,7 @@ async function placeOrder(){
   const {data:order,error:orderError}=await supabaseClient
    .from("orders")
    .insert({table_number:String(table),status:"New",total_amount:total})
-   .select("id")
+   .select("id,tracking_token")
    .single();
   if(orderError)throw orderError;
 
@@ -688,7 +694,13 @@ async function placeOrder(){
 
   cart={};
   drawCart();
-  showMessage("Your order has been placed successfully!");
+  const trackingCode=order.tracking_token;
+  document.getElementById("trackingToken").value=trackingCode;
+  const trackingUrl=new URL(location.href);
+  trackingUrl.searchParams.set("track",trackingCode);
+  history.replaceState({},"",trackingUrl);
+  await trackMyOrder(trackingCode);
+  showMessage("Order placed successfully! Your tracking code is shown below My Order Status.");
  }catch(error){
   console.error("Order placement failed:",error);
   showMessage("Order place nahi hua: "+(error.message||"Please try again."));
@@ -721,8 +733,22 @@ function orderCard(o,showAction){
   ${showAction&&o.status!=="Completed"?`<button class="action-btn" onclick="nextStatus('${safeId}')">Move to ${o.status==="New"?"Preparing":o.status==="Preparing"?"Ready":"Completed"}</button>`:""}
  </div>`;
 }
+async function trackMyOrder(value){
+ const token=String(value||document.getElementById("trackingToken").value||"").trim();
+ const result=document.getElementById("trackingResult");
+ if(!token){result.innerHTML='<div class="empty-state">Please enter your tracking code.</div>';return;}
+ if(!/^[0-9a-f-]{36}$/i.test(token)){result.innerHTML='<div class="empty-state">Tracking code sahi nahi hai. Please check and try again.</div>';return;}
+ result.innerHTML='<div class="empty-state">Checking your order...</div>';
+ const {data,error}=await supabaseClient.rpc("track_order",{p_tracking_token:token});
+ if(error){console.error("Order tracking failed:",error);result.innerHTML='<div class="empty-state">Order status load nahi hua. Please try again.</div>';return;}
+ const row=Array.isArray(data)?data[0]:data;
+ if(!row){result.innerHTML='<div class="empty-state">Is tracking code se koi order nahi mila.</div>';return;}
+ const steps=["New","Preparing","Ready","Completed"];
+ const current=steps.indexOf(row.status);
+ const progress=current<0?0:((current+1)/steps.length)*100;
+ result.innerHTML=`<div class="order-card"><div class="order-top"><b>Table ${escapeHTML(row.table_number)}</b><span class="status">${escapeHTML(row.status)}</span></div><p>Your order status: <b>${escapeHTML(row.status)}</b></p><div style="height:8px;background:#eee;border-radius:20px;overflow:hidden"><div style="height:8px;width:${progress}%;background:#ff665e;border-radius:20px"></div></div><small style="display:block;margin-top:10px">Last checked: ${new Date().toLocaleTimeString()}</small></div>`;
+ }
 function drawOrders(){
- document.getElementById("customerOrders").innerHTML='<div class="empty-state">Order placed! Please ask restaurant staff for your order status.</div>';
  document.getElementById("kitchenOrders").innerHTML=orders.length?
   orders.map(o=>orderCard(o,true)).join(""):'<div class="empty-state">No kitchen orders yet.</div>';
  document.getElementById("adminOrders").innerHTML=orders.length?
@@ -792,6 +818,8 @@ async function staffLogout(){
 supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setStaffSession(session),0);});
 
  applyTableFromUrl();
+ const savedTrackingCode=new URLSearchParams(location.search).get("track");
+ if(savedTrackingCode){document.getElementById("trackingToken").value=savedTrackingCode;}
  drawCategories();
  drawMenu();
  drawCart();
@@ -799,8 +827,9 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setStaff
  supabaseClient.auth.getSession().then(({data,error})=>{
   if(error)console.error("Session check failed:",error);
   setStaffSession(data?.session||null);
+  if(savedTrackingCode)trackMyOrder(savedTrackingCode);
  });
- setInterval(()=>{if(staffSession)loadOrders(false);},5000);
+ setInterval(()=>{if(staffSession)loadOrders(false); const code=document.getElementById("trackingToken")?.value; if(code)trackMyOrder(code);},10000);
 </script>
 </body>
 </html>
