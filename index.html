@@ -204,6 +204,91 @@ footer{margin-top:45px;background:#211f35;padding:42px 15px}footer .brand span{c
 @media(max-width:850px){.menu-layout{grid-template-columns:1fr}.cart-panel{position:static}.hero{min-height:370px}}
 @media(max-width:550px){header{padding:13px 5%}.brand{font-size:24px}.tagline{font-size:9px}.header-pill{font-size:10px;padding:9px 10px}.hero{width:92%;min-height:350px;margin:18px auto 28px;padding:30px 23px;border-radius:23px;background-position:58% center}.hero h1{font-size:42px;letter-spacing:-1.7px}.hero p{font-size:13px;max-width:300px}.primary-btn{padding:13px 17px;font-size:12px}main{width:92%}.section-head h2{font-size:23px}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.food-card{border-radius:16px}.food-card img{height:132px}.food-info{padding:11px}.food-info h3{font-size:13px}.food-info p{font-size:10px;min-height:32px}.food-price{font-size:15px}.add-btn{padding:8px 10px;font-size:10px}.panel{padding:16px;border-radius:18px}.stats{grid-template-columns:1fr}}
 
+
+/* Warm orange + midnight food-app visual theme based on the user's reference */
+:root{
+ --navy:#171326;--navy2:#25203a;--coral:#ff743d;--peach:#ffb36b;
+ --cream:#fff0df;--white:#fff;--muted:#c8bbca;--purple:#ff8750;
+ --gold:#ffd17c;--line:#51405a;
+}
+html{background:#ef7042}
+body{
+ background:radial-gradient(ellipse at 12% 8%,#ffb35f 0%,transparent 34%),
+ linear-gradient(135deg,#f4773e 0%,#f15b49 48%,#f49b58 100%);
+ color:#fff7f0;min-height:100vh;
+}
+header{
+ background:rgba(23,19,38,.96);color:#fff;border-bottom:1px solid #ffffff20;
+ box-shadow:0 12px 35px #24112445;backdrop-filter:blur(14px);
+}
+.brand span{color:#ff9659}.tagline{color:#d7c8d5}
+.header-pill{background:#ffffff12;color:#fff;border-color:#ffffff28}
+.hero{
+ background:linear-gradient(105deg,rgba(20,16,34,.98) 0%,rgba(29,20,45,.91) 48%,rgba(29,20,45,.30) 100%),
+ url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1800&auto=format&fit=crop&q=85') center/cover;
+ border:1px solid #ffffff28;box-shadow:0 24px 60px #3a152a55;
+}
+.hero h1 span{color:#ff9b62}.eyebrow{color:#ffd17c;background:#ffffff12}
+.section-head h2,.section-head p{color:#fff7f0}
+.section-head p{color:#f9d8c7}
+.search,.category,.food-card,.cart-panel,.panel,.order-card,.empty-state{
+ background:linear-gradient(145deg,#29223d,#191629);color:#fff7f0;
+ border:1px solid #ffffff20;box-shadow:0 14px 34px #32152a30;
+}
+.search{color:#fff;background:#211b32}.search::placeholder{color:#bdb0c2}
+.category{color:#fff;background:#302640}.category.active{background:#ff7946;color:#fff;border-color:#ff9a63}
+.food-card{overflow:hidden}.food-card img{filter:saturate(1.12)}
+.food-info h3,.food-price,.cart-title h3,.cart-total,.panel h2,.panel h3{color:#fff8f1}
+.food-info p,.cart-empty,.note,.order-card p,.menu-list-row small{color:#cbbdce}
+.add-btn,.primary-btn{background:linear-gradient(135deg,#ff9a50,#ff6448);color:#fff;box-shadow:0 8px 22px #ff653d45}
+.add-btn:hover,.primary-btn:hover{background:#ffad62}
+.cart-count{background:#513047;color:#ffd2ad}
+.cart-row{border-color:#51405a;color:#fff2e9}.cart-row button{background:#543047;color:#ffd6c0}
+.field,.menu-manager .field{
+ background:#171426;color:#fff;border:1px solid #66506a;
+}
+.field::placeholder{color:#a99aaf}
+.field-label{color:#f8d8c4}
+.checkout-btn{background:linear-gradient(135deg,#ff914b,#f45c48);color:#fff}
+.checkout-btn:hover{background:#ffad62}
+.login-box{background:#29223d;border:1px solid #ffffff25;color:#fff}
+.login-box h3{color:#fff}.staff-bar{border-color:#59475f;color:#fff}
+.staff-bar button,.tab-btn{background:#302640;color:#fff;border:1px solid #ffffff26}
+.tab-btn.active{background:#ff7946;border-color:#ff9a63;color:#fff}
+.stat,.stat:nth-child(2),.stat:nth-child(3){background:linear-gradient(135deg,#3c2b48,#272039);color:#fff;border:1px solid #ffffff20}
+.stat small{color:#f6cdb4}.stat strong{color:#fff}
+.status{background:#65402f;color:#ffd18b}
+.action-btn{background:#ff7946;color:#fff}
+.danger-btn{background:#5a2d39;color:#ffd1ca}
+.menu-list-row{border-color:#51405a;color:#fff}
+footer{background:#171326;color:#fff;border-top:1px solid #ffffff20}
+footer p{color:#d6c7d6}
+@media(max-width:850px){.hero{background-position:60% center}}
+
+
+/* Screenshot-matched orange and midnight restaurant theme */
+:root{--navy:#171326;--navy2:#24203b;--coral:#ff713f;--peach:#ffb46b;--cream:#f28a45;--white:#fff;--muted:#c9bfd2;--purple:#ff7848;--gold:#ffd18a;--line:#51415c}
+html,body{background:linear-gradient(135deg,#f7a34f 0%,#f07843 48%,#d95c45 100%)!important;color:#fff!important}
+header{background:#171326!important;color:#fff!important;border:0!important;box-shadow:0 8px 30px #1a102a55!important}
+.tagline{color:#d8cbdc!important}
+.header-pill{background:#302541!important;color:#fff!important;border-color:#59445d!important}
+.hero{background:linear-gradient(90deg,#171326f5 0%,#21172de0 55%,#2a183b55 100%),url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1800&auto=format&fit=crop&q=85') center/cover!important;border:1px solid #ffffff25;box-shadow:0 22px 55px #52243b55!important}
+.section-head h2,.section-head p{color:#fff!important}
+.search,.category,.food-card,.cart-panel,.panel,.order-card,.empty-state,.tab-btn,.field,.menu-list-row{background:#211a32!important;color:#fff!important;border-color:#57465f!important}
+.search::placeholder,.field::placeholder{color:#c9bfd2!important}
+.category{color:#f7e9ee!important}.category.active,.tab-btn.active{background:#ff713f!important;color:#fff!important;border-color:#ff713f!important}
+.food-card{box-shadow:0 12px 28px #27132e55!important}.food-info h3,.food-price,.cart-title h3,.cart-total,.field-label,.panel h2,.panel h3{color:#fff!important}
+.food-info p,.cart-empty,.note,.stat small,.order-card p,.menu-list-row small{color:#c9bfd2!important}
+.cart-count{background:#ffb46b!important;color:#25172e!important}
+.cart-row{border-color:#51415c!important}.cart-row button{background:#ffb46b!important;color:#27172d!important}
+.field{border-color:#57465f!important}.login-box{background:#211a32!important;border-color:#57465f!important;color:#fff!important}
+.stat,.stat:nth-child(2),.stat:nth-child(3){background:#302541!important;color:#fff!important}.stat strong{color:#fff!important}
+.order-card{border-color:#57465f!important}.status{background:#ffb46b!important;color:#28172c!important}
+.action-btn,.primary-btn,.add-btn{background:#ff713f!important;color:#fff!important}
+.checkout-btn,.staff-bar button{background:#ff713f!important;color:#fff!important}
+footer{background:#171326!important;color:#fff!important}
+@media(max-width:850px){.cart-panel{position:static}}
+
 </style>
 </head>
 <body>
