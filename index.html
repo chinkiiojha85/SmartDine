@@ -389,6 +389,7 @@ button.primary-btn,button.add-btn{background:#ff665e !important;color:#fff !impo
     <button class="tab-btn active" onclick="showDashboard('kitchen',this)">👨‍🍳 Kitchen</button>
     <button class="tab-btn" onclick="showDashboard('admin',this)">📊 Business Overview</button>
     <button class="tab-btn" onclick="showDashboard('menuAdmin',this)">🍽️ Menu Management</button>
+    <button class="tab-btn" onclick="showDashboard('qrAdmin',this)">📱 Table QR</button>
    </div>
   <div id="kitchen">
    <h3>Kitchen Orders</h3>
@@ -403,6 +404,14 @@ button.primary-btn,button.add-btn{background:#ff665e !important;color:#fff !impo
    </div>
    <h3>Recent Orders</h3>
    <div id="adminOrders"></div>
+  </div>
+  <div id="qrAdmin" class="hidden">
+   <h3>Table QR Code</h3>
+   <p class="note">Choose a table number and generate its QR. Customers can scan it to open the menu with their table number filled automatically.</p>
+   <label class="field-label" for="qrTableNumber">TABLE NUMBER</label>
+   <input class="field" id="qrTableNumber" type="number" min="1" value="1" style="max-width:220px">
+   <button class="primary-btn" type="button" onclick="generateTableQR()">Generate Table QR</button>
+   <div id="tableQrResult" style="margin-top:20px"></div>
   </div>
   <div id="menuAdmin" class="hidden">
    <h3>Menu Management</h3>
@@ -728,9 +737,22 @@ function showDashboard(which,btn){
  document.getElementById("kitchen").classList.toggle("hidden",which!=="kitchen");
  document.getElementById("admin").classList.toggle("hidden",which!=="admin");
  document.getElementById("menuAdmin").classList.toggle("hidden",which!=="menuAdmin");
+ document.getElementById("qrAdmin").classList.toggle("hidden",which!=="qrAdmin");
  if(which==="menuAdmin")renderManageMenu();
  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
  btn.classList.add("active");
+}
+
+function generateTableQR(){
+ const table=document.getElementById("qrTableNumber").value;
+ if(!table || Number(table)<1){showMessage("Please enter a valid table number.");return;}
+ const menuUrl=location.origin+location.pathname+"?table="+encodeURIComponent(table);
+ const qrUrl="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data="+encodeURIComponent(menuUrl);
+ document.getElementById("tableQrResult").innerHTML=`<div style="display:inline-block;background:#fff;padding:18px;border-radius:16px;text-align:center;color:#17172b"><h4>SmartDine · Table ${escapeHTML(table)}</h4><img src="${qrUrl}" alt="QR code for table ${escapeHTML(table)}" width="260" height="260"><p style="font-size:12px;max-width:260px;overflow-wrap:anywhere">${escapeHTML(menuUrl)}</p><a href="${qrUrl}" target="_blank" rel="noopener">Open / Save QR image</a></div>`;
+}
+function applyTableFromUrl(){
+ const table=new URLSearchParams(location.search).get("table");
+ if(table && /^[1-9][0-9]*$/.test(table)) document.getElementById("tableNumber").value=table;
 }
 
 function setStaffSession(session){
@@ -769,6 +791,7 @@ async function staffLogout(){
 }
 supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setStaffSession(session),0);});
 
+ applyTableFromUrl();
  drawCategories();
  drawMenu();
  drawCart();
