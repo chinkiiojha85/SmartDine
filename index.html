@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDine | Digital Restaurant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
+header{background:#173b32;color:white;padding:22px;text-align:center}
+nav{display:flex;justify-content:center;gap:10px;padding:12px;background:white;flex-wrap:wrap}
+button{border:0;padding:11px 16px;border-radius:8px;background:#176b50;color:white;cursor:pointer}
+nav button{background:#e5eee9;color:#173b32}
+main{max-width:900px;margin:20px auto;padding:16px}
+.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{color:#176b50}
+input{padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;margin:6px 0}
+.hidden{display:none}
+.price{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🍽️ SmartDine</h1>
+<p>Scan • Order • Enjoy</p>
+</header>
+<nav>
+<button onclick="show('menu')">Customer Menu</button>
+<button onclick="show('kitchen')">Kitchen Orders</button>
+<button onclick="show('admin')">Restaurant Overview</button>
+</nav>
+<main>
+<section id="menu">
+<h2>Digital Menu</h2>
+<p>Table Number</p>
+<input id="table" type="number" min="1" value="1">
+<div id="items"></div>
+<div class="card">
+<h3>Your Cart</h3>
+<div id="cart">No items added</div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="placeOrder()">Confirm Order</button>
+</div>
+</section>
+<section id="kitchen" class="hidden">
+<h2>Kitchen Dashboard</h2>
+<div id="orders"></div>
+</section>
+<section id="admin" class="hidden">
+<h2>Business Overview</h2>
+<div class="card" id="stats"></div>
+</section>
+</main>
+<script>
+const menu=[
+{name:"Paneer Butter Masala",price:220},
+{name:"Veg Biryani",price:180},
+{name:"Masala Dosa",price:120},
+{name:"Cold Coffee",price:90},
+{name:"Butter Naan",price:40}
+];
+let cart={},orders=JSON.parse(localStorage.getItem("sd_orders")||"[]");
+function show(id){
+["menu","kitchen","admin"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+render();
+}
+function render(){
+document.getElementById("items").innerHTML=menu.map((m,i)=>`
+<div class="card item"><div><b>${m.name}</b><br>₹${m.price}</div>
+<button onclick="add(${i})">Add</button></div>`).join("");
+let entries=Object.entries(cart);
+document.getElementById("cart").innerHTML=entries.length?entries.map(([i,q])=>`${menu[i].name} × ${q}`).join("<br>"):"No items added";
+let sum=entries.reduce((s,[i,q])=>s+menu[i].price*q,0);
+document.getElementById("total").innerText="Total: ₹"+sum;
+document.getElementById("orders").innerHTML=orders.length?orders.map((o,i)=>`
+<div class="card"><b>Order #${o.id} | Table ${o.table}</b>
+<p>${o.items}</p><b>₹${o.total}</b>
+<p>Status: ${o.status}</p>
+<button onclick="updateStatus(${i})">Next Status</button></div>`).join(""):"No orders yet";
+document.getElementById("stats").innerHTML=`Total Orders: <b>${orders.length}</b><br><br>Total Sales: <b>₹${orders.reduce((s,o)=>s+o.total,0)}</b>`;
+}
+function add(i){cart[i]=(cart[i]||0)+1;render()}
+function placeOrder(){
+if(!Object.keys(cart).length){alert("Please add items first");return}
+let total=Object.entries(cart).reduce((s,[i,q])=>s+menu[i].price*q,0);
+orders.push({id:Date.now().toString().slice(-5),table:document.getElementById("table").value,items:Object.entries(cart).map(([i,q])=>menu[i].name+" × "+q).join(", "),total,status:"New"});
+localStorage.setItem("sd_orders",JSON.stringify(orders));
+cart={};alert("Order placed!");render();
+}
+function updateStatus(i){
+let states=["New","Preparing","Ready","Completed"];
+let n=states.indexOf(orders[i].status);
+orders[i].status=states[(n+1)%states.length];
+localStorage.setItem("sd_orders",JSON.stringify(orders));render();
+}
+render();
+</script>
+</body>
+</html>
