@@ -140,6 +140,7 @@ footer p{color:#c6c0d4;font-size:13px}
 .menu-manager .wide{grid-column:1/-1}
 .menu-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .menu-list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.login-box{max-width:430px;margin:18px auto;padding:22px;background:var(--peach);border-radius:15px}.login-box h3{margin-top:0}.login-box .field{margin-bottom:10px}.login-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.logout-btn{border:0;border-radius:9px;padding:9px 13px;background:#ffe8e6;color:#a8332d;font-weight:bold}.staff-status{font-size:12px;color:var(--muted);margin:10px 0}
 .menu-list-row small{display:block;color:var(--muted);margin-top:4px}
 .danger-btn{border:0;border-radius:9px;padding:9px 13px;background:#ffe8e6;color:#a8332d;font-weight:bold;margin:4px 4px 0 0}
 @media(max-width:550px){.menu-manager{grid-template-columns:1fr}.menu-manager .wide{grid-column:auto}}
@@ -297,6 +298,7 @@ let activeCategory="All";
 let orders=[];
 let loadingOrders=false;
 let editingMenuId=null;
+let staffSession=null;
 let categories=["All",...new Set(menu.map(x=>x.cat))];
 
 function money(value){return "₹"+Number(value||0).toLocaleString("en-IN");}
@@ -571,12 +573,62 @@ function showDashboard(which,btn){
  btn.classList.add("active");
 }
 
+
+function setStaffSession(session){
+  staffSession=session;
+  const loggedIn=!!session;
+  document.getElementById("staffLogin").classList.toggle("hidden",loggedIn);
+  document.getElementById("staffArea").classList.toggle("hidden",!loggedIn);
+  if(loggedIn){
+    const email=session.user?.email||"Staff";
+    document.getElementById("staffSignedIn").innerText="Logged in: "+email;
+    loadOrders(false);
+    loadMenu();
+  }else{
+    orders=[];
+    drawAll();
+    document.getElementById("staffSignedIn").innerText="";
+  }
+}
+document.getElementById("staffLoginForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const button=document.getElementById("staffLoginButton");
+  const message=document.getElementById("loginMessage");
+  button.disabled=true;
+  button.innerText="Logging in...";
+  message.innerText="";
+  const email=document.getElementById("staffEmail").value.trim();
+  const password=document.getElementById("staffPassword").value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  button.disabled=false;
+  button.innerText="Login";
+  if(error){
+    message.innerText="Login failed: "+error.message;
+    return;
+  }
+  message.innerText="Login successful.";
+  setStaffSession(data.session);
+});
+async function staffLogout(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){showMessage("Logout nahi hua: "+error.message);return;}
+  setStaffSession(null);
+}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  setStaffSession(session);
+});
+async function checkStaffLogin(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){console.error("Session check failed:",error);return;}
+  setStaffSession(data.session);
+}
+
 drawCategories();
 drawMenu();
 drawCart();
-loadOrders(true);
-seedDefaultMenuIfEmpty().then(loadMenu);
-setInterval(()=>loadOrders(false),5000);
+loadMenu();
+checkStaffLogin();
+setInterval(()=>{if(staffSession)loadOrders(false);},5000);
 </script>
 </body>
 </html>
