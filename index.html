@@ -211,14 +211,14 @@ footer p{color:#c6c0d4;font-size:13px}
 
  <section class="panel">
   <div class="section-head" style="margin-top:5px">
-   <div><h2>My Order Status</h2><p>Check the latest orders placed on this browser.</p></div>
+   <div><h2>My Order Status</h2><p>Track orders placed at this restaurant.</p></div>
   </div>
   <div id="customerOrders"></div>
  </section>
 
  <section class="panel">
   <div class="section-head" style="margin-top:5px">
-   <div><h2>Restaurant Dashboard</h2><p>Demo view for kitchen staff and restaurant owner.</p></div>
+   <div><h2>Restaurant Dashboard</h2><p>Live order view for kitchen staff and restaurant owner.</p></div>
   </div>
   <div class="dashboard-tabs">
    <button class="tab-btn active" onclick="showDashboard('kitchen',this)">👨‍🍳 Kitchen</button>
@@ -245,10 +245,15 @@ footer p{color:#c6c0d4;font-size:13px}
  <div class="brand">Smart<span style="color:var(--coral)">Dine.</span></div>
  <p>Good food brings people together.</p>
  <p>Thank you for choosing SmartDine ❤️</p>
- <small>Digital Restaurant Ordering Demo</small>
+ <small>Digital Restaurant Ordering</small>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://ccuvrexjudmxyswurykx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-8y82UvYrU89I8jw7oKbYg_BJTa9K1Y";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const menu=[
  {name:"Paneer Butter Masala",price:220,cat:"Main Course",desc:"Rich, creamy and full of flavour.",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700"},
  {name:"Veg Biryani",price:180,cat:"Main Course",desc:"Aromatic rice with fresh vegetables.",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
@@ -263,36 +268,38 @@ const menu=[
 let cart={};
 let activeCategory="All";
 let orders=[];
-try{orders=JSON.parse(localStorage.getItem("sd_orders")||"[]");if(!Array.isArray(orders))orders=[];}catch(e){orders=[];}
+let loadingOrders=false;
 const categories=["All",...new Set(menu.map(x=>x.cat))];
 
-function saveOrders(){
- try{localStorage.setItem("sd_orders",JSON.stringify(orders));}
- catch(e){alert("Could not save orders in this browser.");}
+function money(value){return "₹"+Number(value||0).toLocaleString("en-IN");}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function showMessage(message){alert(message);}
+
 function drawCategories(){
  document.getElementById("categories").innerHTML=categories.map(c=>
- `<button class="category ${activeCategory===c?'active':''}" onclick="chooseCategory('${c}')">${c}</button>`
+  `<button class="category ${activeCategory===c?'active':''}" onclick="chooseCategory('${c}')">${c}</button>`
  ).join("");
 }
 function chooseCategory(c){activeCategory=c;drawCategories();drawMenu();}
 function drawMenu(){
  const q=document.getElementById("searchBox").value.toLowerCase();
  const list=menu.map((m,i)=>({...m,index:i})).filter(m=>
- (activeCategory==="All"||m.cat===activeCategory)&&
- (m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q))
+  (activeCategory==="All"||m.cat===activeCategory)&&
+  (m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q))
  );
  document.getElementById("foodGrid").innerHTML=list.length?list.map(m=>`
- <article class="food-card">
-  <img src="${m.img}" alt="${m.name}" loading="lazy">
-  <div class="food-info">
-   <h3>${m.name}</h3><p>${m.desc}</p>
-   <div class="food-bottom">
-    <span class="food-price">₹${m.price}</span>
-    <button class="add-btn" onclick="addItem(${m.index})">+ Add</button>
+  <article class="food-card">
+   <img src="${m.img}" alt="${escapeHTML(m.name)}" loading="lazy">
+   <div class="food-info">
+    <h3>${escapeHTML(m.name)}</h3><p>${escapeHTML(m.desc)}</p>
+    <div class="food-bottom">
+     <span class="food-price">${money(m.price)}</span>
+     <button class="add-btn" onclick="addItem(${m.index})">+ Add</button>
+    </div>
    </div>
-  </div>
- </article>`).join(""):'<div class="empty-state">No matching food found.</div>';
+  </article>`).join(""):'<div class="empty-state">No matching food found.</div>';
 }
 function addItem(i){cart[i]=(cart[i]||0)+1;drawCart();}
 function changeQty(i,amount){
@@ -306,53 +313,116 @@ function drawCart(){
  const total=ids.reduce((s,i)=>s+menu[i].price*cart[i],0);
  document.getElementById("cartCount").innerText=count+" items";
  document.getElementById("headerCart").innerText="🛒 "+count;
- document.getElementById("total").innerText="₹"+total;
+ document.getElementById("total").innerText=money(total);
  document.getElementById("cartItems").className=ids.length?"":"cart-empty";
  document.getElementById("cartItems").innerHTML=ids.length?ids.map(i=>`
- <div class="cart-row">
-  <span>${menu[i].name}<br><b>₹${menu[i].price*cart[i]}</b></span>
-  <span>
-   <button onclick="changeQty(${i},-1)">−</button>
+  <div class="cart-row">
+   <span>${escapeHTML(menu[i].name)}<br><b>${money(menu[i].price*cart[i])}</b></span>
+   <span><button onclick="changeQty(${i},-1)">−</button>
    <b>${cart[i]}</b>
-   <button onclick="changeQty(${i},1)">+</button>
-  </span>
- </div>`).join(""):"Your basket is waiting!<br>Add something delicious.";
+   <button onclick="changeQty(${i},1)">+</button></span>
+  </div>`).join(""):"Your basket is waiting!<br>Add something delicious.";
 }
-function placeOrder(){
- if(!Object.keys(cart).length){alert("Please add food items first.");return;}
+
+function mapOrder(row){
+ const itemRows=row.order_items||[];
+ const items=itemRows.map(x=>`${x.item_name} × ${x.quantity}`).join(", ");
+ return {
+  id:String(row.id),
+  table:String(row.table_number),
+  items:items||"Order details unavailable",
+  total:Number(row.total_amount||0),
+  status:row.status||"New",
+  time:row.created_at?new Date(row.created_at).toLocaleString():""
+ };
+}
+async function loadOrders(showErrors=false){
+ if(loadingOrders)return;
+ loadingOrders=true;
+ const {data,error}=await supabaseClient
+  .from("orders")
+  .select("id,table_number,status,total_amount,created_at,order_items(item_name,quantity,price)")
+  .order("created_at",{ascending:false});
+ loadingOrders=false;
+ if(error){
+  console.error("Could not load orders:",error);
+  if(showErrors)showMessage("Orders load nahi ho paaye. Supabase permissions check karni hongi: "+error.message);
+  return;
+ }
+ orders=(data||[]).map(mapOrder);
+ drawAll();
+}
+async function placeOrder(){
+ const ids=Object.keys(cart);
+ if(!ids.length){showMessage("Please add food items first.");return;}
  const table=document.getElementById("tableNumber").value;
- if(!table||Number(table)<1){alert("Please enter a valid table number.");return;}
- const total=Object.keys(cart).reduce((s,i)=>s+menu[i].price*cart[i],0);
- const items=Object.keys(cart).map(i=>menu[i].name+" × "+cart[i]).join(", ");
- const order={id:Date.now().toString().slice(-7),table:String(table),items,total,status:"New",time:new Date().toLocaleString()};
- orders.push(order);saveOrders();cart={};
- drawCart();drawAll();
- alert("Your demo order has been placed successfully!");
+ if(!table||Number(table)<1){showMessage("Please enter a valid table number.");return;}
+
+ const total=ids.reduce((s,i)=>s+menu[i].price*cart[i],0);
+ const orderItems=ids.map(i=>({
+  item_name:menu[i].name,
+  quantity:cart[i],
+  price:menu[i].price
+ }));
+ const button=document.querySelector(".checkout-btn");
+ button.disabled=true;
+ button.innerText="Placing order...";
+ try{
+  const {data:order,error:orderError}=await supabaseClient
+   .from("orders")
+   .insert({table_number:String(table),status:"New",total_amount:total})
+   .select("id")
+   .single();
+  if(orderError)throw orderError;
+
+  const rows=orderItems.map(item=>({...item,order_id:order.id}));
+  const {error:itemError}=await supabaseClient.from("order_items").insert(rows);
+  if(itemError)throw itemError;
+
+  cart={};
+  drawCart();
+  await loadOrders(true);
+  showMessage("Your order has been placed successfully!");
+ }catch(error){
+  console.error("Order placement failed:",error);
+  showMessage("Order place nahi hua: "+(error.message||"Please try again."));
+ }finally{
+  button.disabled=false;
+  button.innerText="Confirm My Order →";
+ }
 }
-function nextStatus(id){
- const order=orders.find(o=>o.id===id);
+async function nextStatus(id){
+ const order=orders.find(o=>o.id===String(id));
  if(!order)return;
  const states=["New","Preparing","Ready","Completed"];
  const pos=states.indexOf(order.status);
- if(pos<states.length-1)order.status=states[pos+1];
- saveOrders();drawAll();
+ if(pos<0||pos===states.length-1)return;
+ const next=states[pos+1];
+ const {error}=await supabaseClient.from("orders").update({status:next}).eq("id",Number(id));
+ if(error){
+  console.error("Status update failed:",error);
+  showMessage("Status update nahi hua: "+error.message);
+  return;
+ }
+ await loadOrders(true);
 }
 function orderCard(o,showAction){
+ const safeId=escapeHTML(o.id);
  return `<div class="order-card">
- <div class="order-top"><b>Order #${o.id} · Table ${o.table}</b><span class="status">${o.status}</span></div>
- <p>${o.items}<br><b>Total: ₹${o.total}</b><br><small>${o.time||""}</small></p>
- ${showAction&&o.status!=="Completed"?`<button class="action-btn" onclick="nextStatus('${o.id}')">Move to ${o.status==="New"?"Preparing":o.status==="Preparing"?"Ready":"Completed"}</button>`:""}
+  <div class="order-top"><b>Order #${safeId} · Table ${escapeHTML(o.table)}</b><span class="status">${escapeHTML(o.status)}</span></div>
+  <p>${escapeHTML(o.items)}<br><b>Total: ${money(o.total)}</b><br><small>${escapeHTML(o.time||"")}</small></p>
+  ${showAction&&o.status!=="Completed"?`<button class="action-btn" onclick="nextStatus('${safeId}')">Move to ${o.status==="New"?"Preparing":o.status==="Preparing"?"Ready":"Completed"}</button>`:""}
  </div>`;
 }
 function drawOrders(){
  document.getElementById("customerOrders").innerHTML=orders.length?
- orders.slice().reverse().map(o=>orderCard(o,false)).join(""):'<div class="empty-state">Your orders will appear here.</div>';
+  orders.slice(0,20).map(o=>orderCard(o,false)).join(""):'<div class="empty-state">Your orders will appear here.</div>';
  document.getElementById("kitchenOrders").innerHTML=orders.length?
- orders.slice().reverse().map(o=>orderCard(o,true)).join(""):'<div class="empty-state">No kitchen orders yet.</div>';
+  orders.map(o=>orderCard(o,true)).join(""):'<div class="empty-state">No kitchen orders yet.</div>';
  document.getElementById("adminOrders").innerHTML=orders.length?
- orders.slice().reverse().map(o=>orderCard(o,false)).join(""):'<div class="empty-state">No orders recorded yet.</div>';
+  orders.slice(0,20).map(o=>orderCard(o,false)).join(""):'<div class="empty-state">No orders recorded yet.</div>';
  document.getElementById("statOrders").innerText=orders.length;
- document.getElementById("statSales").innerText="₹"+orders.reduce((s,o)=>s+Number(o.total||0),0);
+ document.getElementById("statSales").innerText=money(orders.reduce((s,o)=>s+Number(o.total||0),0));
  document.getElementById("statActive").innerText=orders.filter(o=>o.status!=="Completed").length;
 }
 function drawAll(){drawOrders();}
@@ -362,7 +432,12 @@ function showDashboard(which,btn){
  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
  btn.classList.add("active");
 }
-drawCategories();drawMenu();drawCart();drawAll();
+
+drawCategories();
+drawMenu();
+drawCart();
+loadOrders(true);
+setInterval(()=>loadOrders(false),5000);
 </script>
 </body>
 </html>
