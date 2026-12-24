@@ -3,100 +3,172 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartDine | Digital Restaurant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartDine - Order Fresh Food</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
-header{background:#173b32;color:white;padding:22px;text-align:center}
-nav{display:flex;justify-content:center;gap:10px;padding:12px;background:white;flex-wrap:wrap}
-button{border:0;padding:11px 16px;border-radius:8px;background:#176b50;color:white;cursor:pointer}
-nav button{background:#e5eee9;color:#173b32}
-main{max-width:900px;margin:20px auto;padding:16px}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h2{color:#176b50}
-input{padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;margin:6px 0}
+body{margin:0;background:#faf8f3;color:#26352d;font-family:Arial,sans-serif}
+header{background:#173d32;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:800}
+.logo span{color:#f4bd66}
+header small{color:#d5e4dc}
+.hero{margin:22px auto;width:90%;max-width:1200px;min-height:280px;border-radius:22px;padding:45px;color:white;background:linear-gradient(90deg,#142e25dd,#142e2540),url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400') center/cover;display:flex;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px;max-width:550px}
+.hero p{font-size:16px;line-height:1.6;max-width:430px}
+.hero button,.add,.checkout{background:#e9a94e;color:#26352d;border:0;border-radius:25px;padding:13px 22px;font-weight:bold;cursor:pointer}
+main{max-width:1200px;margin:auto;padding:10px 5% 50px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:30px 0 16px}
+.section-title h2{margin:0;font-size:25px}
+.muted{color:#7b877f;font-size:14px}
+.categories{display:flex;gap:12px;overflow-x:auto;padding:5px 0 14px}
+.category{white-space:nowrap;border:1px solid #dce4dc;background:white;padding:12px 20px;border-radius:25px;cursor:pointer;color:#294438}
+.category.active,.category:hover{background:#173d32;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.food-card{background:white;border-radius:17px;overflow:hidden;box-shadow:0 5px 20px #243d2c10}
+.food-card img{width:100%;height:165px;object-fit:cover}
+.food-info{padding:15px}
+.food-info h3{margin:0 0 8px;font-size:18px}
+.food-info p{margin:0 0 14px;color:#7b877f;font-size:13px;min-height:30px}
+.food-bottom{display:flex;justify-content:space-between;align-items:center}
+.price{font-size:18px;font-weight:bold;color:#173d32}
+.add{padding:10px 16px;border-radius:10px}
+.cart-box{background:white;padding:22px;border-radius:18px;margin-top:35px;box-shadow:0 5px 20px #243d2c10}
+.cart-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;gap:10px}
+.cart-line button{border:0;background:#f7e8dc;color:#a24a2b;border-radius:7px;padding:5px 10px;cursor:pointer}
+.checkout{width:100%;margin-top:15px;background:#173d32;color:white}
+input{padding:12px;border:1px solid #d9e0d9;border-radius:9px;width:100%;margin:8px 0}
+.dashboard{margin-top:30px}
+.dashboard button{background:#173d32;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;margin:3px}
+.order-card{background:#fff;border-radius:12px;padding:16px;margin:12px 0}
+footer{text-align:center;background:#173d32;color:#dce8df;padding:25px}
 .hidden{display:none}
-.price{font-weight:bold}
+@media(max-width:600px){
+header{padding:15px 5%}
+.hero{padding:28px 22px;min-height:260px}
+.hero h1{font-size:31px}
+.section-title h2{font-size:21px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.food-card img{height:120px}
+.food-info{padding:10px}
+.food-info h3{font-size:15px}
+.food-info p{font-size:12px}
+.add{padding:9px 11px;font-size:12px}
+.price{font-size:15px}
+}
 </style>
 </head>
 <body>
 <header>
-<h1>🍽️ SmartDine</h1>
-<p>Scan • Order • Enjoy</p>
+<div>
+<div class="logo">Smart<span>Dine.</span></div>
+<small>Fresh food, happy moments</small>
+</div>
+<div>🍽️ Digital Menu</div>
 </header>
-<nav>
-<button onclick="show('menu')">Customer Menu</button>
-<button onclick="show('kitchen')">Kitchen Orders</button>
-<button onclick="show('admin')">Restaurant Overview</button>
-</nav>
-<main>
-<section id="menu">
-<h2>Digital Menu</h2>
-<p>Table Number</p>
-<input id="table" type="number" min="1" value="1">
-<div id="items"></div>
-<div class="card">
-<h3>Your Cart</h3>
-<div id="cart">No items added</div>
-<h3 id="total">Total: ₹0</h3>
-<button onclick="placeOrder()">Confirm Order</button>
+
+<section class="hero">
+<div>
+<h1>Good Food.<br>Good Mood.</h1>
+<p>Discover delicious dishes, order your favourites and enjoy a wonderful dining experience.</p>
+<button onclick="document.getElementById('foodMenu').scrollIntoView({behavior:'smooth'})">Explore Menu →</button>
 </div>
 </section>
-<section id="kitchen" class="hidden">
-<h2>Kitchen Dashboard</h2>
+
+<main>
+<div class="section-title">
+<div><h2>Explore Menu</h2><span class="muted">Choose something delicious today</span></div>
+</div>
+<div class="categories" id="categories"></div>
+<div class="grid" id="foodMenu"></div>
+
+<div class="cart-box" id="cartSection">
+<div class="section-title"><h2>🛒 Your Order</h2><span class="muted" id="cartCount">0 items</span></div>
+<div id="cartItems">Your cart is empty. Add something delicious!</div>
+<h3 id="total">Total: ₹0</h3>
+<label for="table">Your Table Number</label>
+<input id="table" type="number" min="1" value="1">
+<button class="checkout" onclick="placeOrder()">Confirm Your Order</button>
+</div>
+
+<div class="dashboard">
+<div class="section-title"><h2>Kitchen Dashboard</h2></div>
+<p class="muted">Demo orders saved on this browser only.</p>
 <div id="orders"></div>
-</section>
-<section id="admin" class="hidden">
-<h2>Business Overview</h2>
-<div class="card" id="stats"></div>
-</section>
+</div>
 </main>
+<footer>
+<h3>SmartDine</h3>
+<p>Scan. Order. Enjoy.</p>
+<small>Thank you for dining with us ❤️</small>
+</footer>
+
 <script>
 const menu=[
-{name:"Paneer Butter Masala",price:220},
-{name:"Veg Biryani",price:180},
-{name:"Masala Dosa",price:120},
-{name:"Cold Coffee",price:90},
-{name:"Butter Naan",price:40}
+{name:"Paneer Butter Masala",price:220,cat:"Main Course",desc:"Creamy paneer in rich tomato gravy",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600"},
+{name:"Veg Biryani",price:180,cat:"Main Course",desc:"Aromatic rice with fresh vegetables",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600"},
+{name:"Margherita Pizza",price:249,cat:"Pizza",desc:"Classic cheese and tomato pizza",img:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600"},
+{name:"Veg Burger",price:149,cat:"Burger",desc:"Crispy patty with fresh vegetables",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"},
+{name:"Masala Dosa",price:120,cat:"South Indian",desc:"Crispy dosa with potato masala",img:"https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600"},
+{name:"French Fries",price:99,cat:"Snacks",desc:"Golden crispy salted fries",img:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"},
+{name:"Cold Coffee",price:110,cat:"Drinks",desc:"Chilled creamy coffee",img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600"},
+{name:"Chocolate Dessert",price:130,cat:"Dessert",desc:"Delicious chocolate treat",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"}
 ];
-let cart={},orders=JSON.parse(localStorage.getItem("sd_orders")||"[]");
-function show(id){
-["menu","kitchen","admin"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-render();
+let cart={};
+let orders=JSON.parse(localStorage.getItem("sd_orders")||"[]");
+let active="All";
+const cats=["All",...new Set(menu.map(x=>x.cat))];
+
+function drawCategories(){
+document.getElementById("categories").innerHTML=cats.map(c=>
+`<button class="category ${active===c?'active':''}" onclick="filter('${c}')">${c}</button>`
+).join("");
 }
-function render(){
-document.getElementById("items").innerHTML=menu.map((m,i)=>`
-<div class="card item"><div><b>${m.name}</b><br>₹${m.price}</div>
-<button onclick="add(${i})">Add</button></div>`).join("");
-let entries=Object.entries(cart);
-document.getElementById("cart").innerHTML=entries.length?entries.map(([i,q])=>`${menu[i].name} × ${q}`).join("<br>"):"No items added";
-let sum=entries.reduce((s,[i,q])=>s+menu[i].price*q,0);
-document.getElementById("total").innerText="Total: ₹"+sum;
-document.getElementById("orders").innerHTML=orders.length?orders.map((o,i)=>`
-<div class="card"><b>Order #${o.id} | Table ${o.table}</b>
-<p>${o.items}</p><b>₹${o.total}</b>
-<p>Status: ${o.status}</p>
-<button onclick="updateStatus(${i})">Next Status</button></div>`).join(""):"No orders yet";
-document.getElementById("stats").innerHTML=`Total Orders: <b>${orders.length}</b><br><br>Total Sales: <b>₹${orders.reduce((s,o)=>s+o.total,0)}</b>`;
+function filter(c){active=c;drawCategories();drawMenu()}
+function drawMenu(){
+let list=menu.map((m,i)=>({...m,index:i})).filter(m=>active==="All"||m.cat===active);
+document.getElementById("foodMenu").innerHTML=list.map(m=>`
+<div class="food-card">
+<img src="${m.img}" alt="${m.name}" loading="lazy">
+<div class="food-info"><h3>${m.name}</h3>
+<p>${m.desc}</p><div class="food-bottom">
+<span class="price">₹${m.price}</span>
+<button class="add" onclick="add(${m.index})">+ Add</button>
+</div></div></div>`).join("");
 }
-function add(i){cart[i]=(cart[i]||0)+1;render()}
+function add(i){cart[i]=(cart[i]||0)+1;drawCart()}
+function removeItem(i){cart[i]--;if(cart[i]<=0)delete cart[i];drawCart()}
+function drawCart(){
+let keys=Object.keys(cart);
+document.getElementById("cartCount").innerText=keys.reduce((s,i)=>s+cart[i],0)+" items";
+document.getElementById("cartItems").innerHTML=keys.length?keys.map(i=>`
+<div class="cart-line"><span>${menu[i].name} × ${cart[i]}</span>
+<span>₹${menu[i].price*cart[i]} <button onclick="removeItem(${i})">Remove</button></span></div>`).join(""):"Your cart is empty. Add something delicious!";
+let total=keys.reduce((s,i)=>s+menu[i].price*cart[i],0);
+document.getElementById("total").innerText="Total: ₹"+total;
+}
 function placeOrder(){
-if(!Object.keys(cart).length){alert("Please add items first");return}
-let total=Object.entries(cart).reduce((s,[i,q])=>s+menu[i].price*q,0);
-orders.push({id:Date.now().toString().slice(-5),table:document.getElementById("table").value,items:Object.entries(cart).map(([i,q])=>menu[i].name+" × "+q).join(", "),total,status:"New"});
+if(!Object.keys(cart).length){alert("Please add items to your cart.");return}
+let table=document.getElementById("table").value;
+if(!table||Number(table)<1){alert("Please enter a valid table number.");return}
+let total=Object.keys(cart).reduce((s,i)=>s+menu[i].price*cart[i],0);
+let items=Object.keys(cart).map(i=>menu[i].name+" × "+cart[i]).join(", ");
+orders.push({id:Date.now().toString().slice(-6),table,items,total,status:"New"});
 localStorage.setItem("sd_orders",JSON.stringify(orders));
-cart={};alert("Order placed!");render();
+cart={};drawCart();drawOrders();alert("Your demo order has been placed!");
 }
-function updateStatus(i){
+function drawOrders(){
+document.getElementById("orders").innerHTML=orders.length?orders.slice().reverse().map(o=>`
+<div class="order-card"><b>Order #${o.id} · Table ${o.table}</b>
+<p>${o.items}</p><b>₹${o.total}</b><p>Status: ${o.status}</p>
+<button onclick="nextStatus('${o.id}')">Update Status</button></div>`).join(""):"No orders yet.";
+}
+function nextStatus(id){
+let o=orders.find(x=>x.id===id);
 let states=["New","Preparing","Ready","Completed"];
-let n=states.indexOf(orders[i].status);
-orders[i].status=states[(n+1)%states.length];
-localStorage.setItem("sd_orders",JSON.stringify(orders));render();
+o.status=states[(states.indexOf(o.status)+1)%states.length];
+localStorage.setItem("sd_orders",JSON.stringify(orders));drawOrders();
 }
-render();
+drawCategories();drawMenu();drawCart();drawOrders();
 </script>
 </body>
 </html>
