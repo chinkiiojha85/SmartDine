@@ -170,6 +170,40 @@ footer p{color:#c6c0d4;font-size:13px}
  .section-head h2{font-size:22px}
  .stats{grid-template-columns:1fr}
 }
+
+
+/* SmartDine visual refresh — inspired by modern food-ordering app layouts */
+:root{
+ --navy:#17172b;--navy2:#242440;--coral:#ff665e;--peach:#fff0e8;
+ --cream:#fffaf5;--white:#fff;--muted:#827e8d;--purple:#8c64d8;
+ --gold:#ffbd69;--line:#eee7e3;
+}
+body{background:#fffaf7;color:#242238;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.1px}
+header{padding:18px max(5%,calc((100% - 1280px)/2));background:#fff;color:#211f35;box-shadow:0 5px 28px #241b3010;border-bottom:1px solid #f3ece8}
+.brand{font-size:29px;letter-spacing:-1.5px}.brand span{color:var(--coral)}
+.tagline{color:#96909d;font-size:10px;letter-spacing:2px;font-weight:700}
+.header-pill{background:#fff4ef;color:#343044;border:1px solid #ffe1d7;padding:11px 16px;border-radius:14px;font-weight:700}
+.hero{width:90%;max-width:1280px;min-height:420px;margin:28px auto 38px;border-radius:30px;padding:55px 6%;background:linear-gradient(90deg,rgba(22,20,39,.96) 0%,rgba(22,20,39,.82) 48%,rgba(22,20,39,.08) 100%),url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1800&auto=format&fit=crop&q=85') center/cover;box-shadow:0 22px 55px #271b2a20}
+.eyebrow{display:inline-flex;align-items:center;background:#ffffff18;border:1px solid #ffffff30;padding:9px 13px;border-radius:30px;color:#ffd18f;font-size:10px;letter-spacing:2px}
+.hero h1{font-size:clamp(42px,6vw,72px);letter-spacing:-2.5px;line-height:1.02;margin:19px 0 14px}.hero h1 span{color:#ff8276}
+.hero p{font-size:16px;line-height:1.8;color:#f1edf2;max-width:450px}
+.primary-btn{border-radius:13px;padding:15px 24px;background:var(--coral);box-shadow:0 10px 25px #ff665e40;font-size:14px}
+main{max-width:1280px;width:90%}
+.section-head{margin:42px 0 22px}.section-head h2{font-size:29px;letter-spacing:-1px;color:#252239}.section-head p{font-size:13px;color:#928b98}
+.menu-layout{grid-template-columns:minmax(0,1fr) 340px;gap:28px}
+.search{border:1px solid #eee4df;border-radius:15px;padding:16px 18px;box-shadow:0 5px 18px #34233a08;font-size:14px}
+.search:focus,.field:focus{border-color:#ff9389;box-shadow:0 0 0 4px #ff665e16}
+.categories{gap:9px;padding-bottom:19px}.category{padding:11px 18px;border-radius:30px;border-color:#eee5e0;font-weight:700;font-size:12px}.category.active{background:#242238;border-color:#242238;box-shadow:0 5px 14px #24223820}
+.food-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
+.food-card{border:1px solid #f1e9e4;border-radius:21px;box-shadow:0 8px 25px #2b1c300b}.food-card:hover{transform:translateY(-5px);box-shadow:0 17px 34px #2b1c3018}
+.food-card img{height:185px}.food-info{padding:16px}.food-info h3{font-size:16px;letter-spacing:-.3px}.food-info p{font-size:12px;color:#8a8490;min-height:36px}.food-price{font-size:18px;color:#252239}.add-btn{border-radius:11px;padding:10px 15px;background:#ff665e;font-size:12px;box-shadow:0 5px 12px #ff665e20}
+.cart-panel{border:1px solid #f0e6e0;border-radius:22px;padding:22px;top:92px;box-shadow:0 12px 35px #3020440c}.cart-title h3{font-size:20px}.cart-count{background:#fff0e8;color:#d75b50}.cart-empty{padding:30px 5px}.field{border-color:#eee4df;border-radius:12px}.checkout-btn{background:#252239;border-radius:12px;padding:15px}.checkout-btn:hover{background:#ff665e}
+.panel{border:1px solid #f0e8e3;border-radius:22px;padding:24px;box-shadow:0 9px 28px #30204408}.login-box{background:#fff7f2;border-color:#f3e4dc;border-radius:20px}.tab-btn{border-radius:12px;padding:12px 18px}.tab-btn.active{background:#252239}.stats{gap:17px}.stat{border-radius:18px;padding:23px}.order-card{border-radius:17px;border-color:#f0e8e3;box-shadow:0 5px 18px #30204408}.action-btn{background:#8c64d8;border-radius:10px}
+footer{margin-top:45px;background:#211f35;padding:42px 15px}footer .brand span{color:#ff8276}
+@media(max-width:1050px){.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-layout{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:850px){.menu-layout{grid-template-columns:1fr}.cart-panel{position:static}.hero{min-height:370px}}
+@media(max-width:550px){header{padding:13px 5%}.brand{font-size:24px}.tagline{font-size:9px}.header-pill{font-size:10px;padding:9px 10px}.hero{width:92%;min-height:350px;margin:18px auto 28px;padding:30px 23px;border-radius:23px;background-position:58% center}.hero h1{font-size:42px;letter-spacing:-1.7px}.hero p{font-size:13px;max-width:300px}.primary-btn{padding:13px 17px;font-size:12px}main{width:92%}.section-head h2{font-size:23px}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.food-card{border-radius:16px}.food-card img{height:132px}.food-info{padding:11px}.food-info h3{font-size:13px}.food-info p{font-size:10px;min-height:32px}.food-price{font-size:15px}.add-btn{padding:8px 10px;font-size:10px}.panel{padding:16px;border-radius:18px}.stats{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
