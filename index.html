@@ -135,6 +135,15 @@ footer{background:var(--navy);color:white;text-align:center;padding:35px 15px}
 footer .brand{margin-bottom:10px}
 footer p{color:#c6c0d4;font-size:13px}
 .empty-state{padding:30px;text-align:center;color:var(--muted);background:white;border-radius:15px}
+.menu-manager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.menu-manager .field-label{margin-top:4px}
+.menu-manager .wide{grid-column:1/-1}
+.menu-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.menu-list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.menu-list-row small{display:block;color:var(--muted);margin-top:4px}
+.danger-btn{border:0;border-radius:9px;padding:9px 13px;background:#ffe8e6;color:#a8332d;font-weight:bold;margin:4px 4px 0 0}
+@media(max-width:550px){.menu-manager{grid-template-columns:1fr}.menu-manager .wide{grid-column:auto}}
+
 @media(max-width:850px){
  .menu-layout{grid-template-columns:1fr}
  .cart-panel{position:static}
@@ -223,6 +232,7 @@ footer p{color:#c6c0d4;font-size:13px}
   <div class="dashboard-tabs">
    <button class="tab-btn active" onclick="showDashboard('kitchen',this)">👨‍🍳 Kitchen</button>
    <button class="tab-btn" onclick="showDashboard('admin',this)">📊 Business Overview</button>
+   <button class="tab-btn" onclick="showDashboard('menuAdmin',this)">🍽️ Menu Management</button>
   </div>
   <div id="kitchen">
    <h3>Kitchen Orders</h3>
@@ -237,6 +247,23 @@ footer p{color:#c6c0d4;font-size:13px}
    </div>
    <h3>Recent Orders</h3>
    <div id="adminOrders"></div>
+  </div>
+  <div id="menuAdmin" class="hidden">
+   <h3>Menu Management</h3>
+   <p class="note">Add food items or update the name, price, category and photo. Changes will appear on the customer menu.</p>
+   <div class="menu-manager">
+    <div><label class="field-label" for="menuName">FOOD NAME</label><input class="field" id="menuName" placeholder="e.g. Paneer Tikka"></div>
+    <div><label class="field-label" for="menuPrice">PRICE (₹)</label><input class="field" id="menuPrice" type="number" min="1" step="1" placeholder="e.g. 220"></div>
+    <div><label class="field-label" for="menuCategory">CATEGORY</label><input class="field" id="menuCategory" placeholder="e.g. Main Course"></div>
+    <div><label class="field-label" for="menuImage">IMAGE URL</label><input class="field" id="menuImage" placeholder="https://..."></div>
+    <div class="wide"><label class="field-label" for="menuDescription">DESCRIPTION</label><input class="field" id="menuDescription" placeholder="Short food description"></div>
+   </div>
+   <div class="menu-actions">
+    <button class="primary-btn" id="saveMenuButton" onclick="saveMenuItem()">＋ Save Food Item</button>
+    <button class="tab-btn" onclick="clearMenuForm()">Clear</button>
+   </div>
+   <h3 style="margin-top:25px">Current Menu Items</h3>
+   <div id="manageMenuList"></div>
   </div>
  </section>
 </main>
@@ -254,7 +281,7 @@ const SUPABASE_URL = "https://ccuvrexjudmxyswurykx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-8y82UvYrU89I8jw7oKbYg_BJTa9K1Y";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const menu=[
+let menu=[
  {name:"Paneer Butter Masala",price:220,cat:"Main Course",desc:"Rich, creamy and full of flavour.",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700"},
  {name:"Veg Biryani",price:180,cat:"Main Course",desc:"Aromatic rice with fresh vegetables.",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700"},
  {name:"Margherita Pizza",price:249,cat:"Pizza",desc:"Classic cheese and tomato goodness.",img:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700"},
@@ -269,7 +296,8 @@ let cart={};
 let activeCategory="All";
 let orders=[];
 let loadingOrders=false;
-const categories=["All",...new Set(menu.map(x=>x.cat))];
+let editingMenuId=null;
+let categories=["All",...new Set(menu.map(x=>x.cat))];
 
 function money(value){return "₹"+Number(value||0).toLocaleString("en-IN");}
 function escapeHTML(value){
@@ -285,7 +313,7 @@ function drawCategories(){
 function chooseCategory(c){activeCategory=c;drawCategories();drawMenu();}
 function drawMenu(){
  const q=document.getElementById("searchBox").value.toLowerCase();
- const list=menu.map((m,i)=>({...m,index:i})).filter(m=>
+ const list=menu.map((m,i)=>({...m,index:i})).filter(m=>m.available!==false&&
   (activeCategory==="All"||m.cat===activeCategory)&&
   (m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q))
  );
@@ -322,6 +350,114 @@ function drawCart(){
    <b>${cart[i]}</b>
    <button onclick="changeQty(${i},1)">+</button></span>
   </div>`).join(""):"Your basket is waiting!<br>Add something delicious.";
+}
+
+
+function refreshCategories(){
+ categories=["All",...new Set(menu.map(x=>x.cat).filter(Boolean))];
+ if(!categories.includes(activeCategory))activeCategory="All";
+ drawCategories();
+}
+function renderManageMenu(){
+ const target=document.getElementById("manageMenuList");
+ if(!menu.length){target.innerHTML='<div class="empty-state">No menu items yet. Add your first food item above.</div>';return;}
+ target.innerHTML=menu.map(item=>`
+  <div class="menu-list-row">
+   <div><b>${escapeHTML(item.name)}</b><small>${escapeHTML(item.cat)} · ${money(item.price)} ${item.available===false?'· Unavailable':''}</small></div>
+   <div>
+    <button class="action-btn" onclick="editMenuItem('${escapeHTML(item.id??"")}')">Edit</button>
+    <button class="danger-btn" onclick="deleteMenuItem('${escapeHTML(item.id??"")}')">Delete</button>
+   </div>
+  </div>`).join("");
+}
+
+async function seedDefaultMenuIfEmpty(){
+ const {data,error}=await supabaseClient.from("menu_items").select("id").limit(1);
+ if(error||data?.length)return;
+ const defaults=[
+  {name:"Paneer Butter Masala",price:220,category:"Main Course",description:"Rich, creamy and full of flavour.",image_url:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700",available:true},
+  {name:"Veg Biryani",price:180,category:"Main Course",description:"Aromatic rice with fresh vegetables.",image_url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700",available:true},
+  {name:"Margherita Pizza",price:249,category:"Pizza",description:"Classic cheese and tomato goodness.",image_url:"https://images.unsplash.com/photo-1579751626657-72bc17010498?w=700",available:true},
+  {name:"Veg Burger",price:149,category:"Burger",description:"Crispy patty with fresh toppings.",image_url:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700",available:true},
+  {name:"Masala Dosa",price:120,category:"South Indian",description:"Crispy dosa with potato masala.",image_url:"https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700",available:true},
+  {name:"French Fries",price:99,category:"Snacks",description:"Golden, crispy and delicious.",image_url:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700",available:true},
+  {name:"Cold Coffee",price:110,category:"Drinks",description:"Chilled, creamy coffee delight.",image_url:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700",available:true},
+  {name:"Chocolate Dessert",price:130,category:"Dessert",description:"A sweet ending to your meal.",image_url:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700",available:true}
+ ];
+ await supabaseClient.from("menu_items").insert(defaults);
+}
+
+async function loadMenu(){
+ const {data,error}=await supabaseClient.from("menu_items")
+  .select("id,name,description,price,image_url,category,available");
+ if(error){
+  console.error("Menu load failed:",error);
+  renderManageMenu();
+  return;
+ }
+ if(data&&data.length){
+  menu=data.map(row=>({
+   id:row.id,name:row.name,desc:row.description||"",price:Number(row.price||0),
+   cat:row.category||"Other",img:row.image_url||"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700",
+   available:row.available!==false
+  }));
+ }
+ refreshCategories();
+ drawMenu();
+ renderManageMenu();
+}
+function clearMenuForm(){
+ editingMenuId=null;
+ ["menuName","menuPrice","menuCategory","menuImage","menuDescription"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("saveMenuButton").innerText="＋ Save Food Item";
+}
+function editMenuItem(id){
+ const item=menu.find(x=>String(x.id)===String(id));
+ if(!item){showMessage("This item could not be found.");return;}
+ editingMenuId=item.id;
+ document.getElementById("menuName").value=item.name;
+ document.getElementById("menuPrice").value=item.price;
+ document.getElementById("menuCategory").value=item.cat;
+ document.getElementById("menuImage").value=item.img;
+ document.getElementById("menuDescription").value=item.desc;
+ document.getElementById("saveMenuButton").innerText="Update Food Item";
+ document.getElementById("menuName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function saveMenuItem(){
+ const name=document.getElementById("menuName").value.trim();
+ const price=Number(document.getElementById("menuPrice").value);
+ const category=document.getElementById("menuCategory").value.trim()||"Other";
+ const imageUrl=document.getElementById("menuImage").value.trim();
+ const description=document.getElementById("menuDescription").value.trim();
+ if(!name||!Number.isFinite(price)||price<=0){showMessage("Food name aur valid price enter karo.");return;}
+ const payload={name,price,category,description,image_url:imageUrl,available:true};
+ const button=document.getElementById("saveMenuButton");
+ const wasEditing=editingMenuId!==null;
+ button.disabled=true;
+ try{
+  let result;
+  if(editingMenuId!==null){
+   result=await supabaseClient.from("menu_items").update(payload).eq("id",editingMenuId);
+  }else{
+   result=await supabaseClient.from("menu_items").insert(payload);
+  }
+  if(result.error)throw result.error;
+  clearMenuForm();
+  await loadMenu();
+  showMessage(wasEditing?"Food item updated!":"Food item saved!");
+ }catch(error){
+  console.error("Menu save failed:",error);
+  showMessage("Menu save nahi hua: "+(error.message||"Please check Supabase permissions."));
+ }finally{button.disabled=false;}
+}
+async function deleteMenuItem(id){
+ const item=menu.find(x=>String(x.id)===String(id));
+ if(!item)return;
+ if(!confirm("Delete "+item.name+" from the menu?"))return;
+ const {error}=await supabaseClient.from("menu_items").delete().eq("id",item.id);
+ if(error){showMessage("Delete nahi hua: "+error.message);return;}
+ await loadMenu();
+ showMessage("Food item deleted.");
 }
 
 function mapOrder(row){
@@ -429,6 +565,8 @@ function drawAll(){drawOrders();}
 function showDashboard(which,btn){
  document.getElementById("kitchen").classList.toggle("hidden",which!=="kitchen");
  document.getElementById("admin").classList.toggle("hidden",which!=="admin");
+ document.getElementById("menuAdmin").classList.toggle("hidden",which!=="menuAdmin");
+ if(which==="menuAdmin")renderManageMenu();
  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
  btn.classList.add("active");
 }
@@ -437,6 +575,7 @@ drawCategories();
 drawMenu();
 drawCart();
 loadOrders(true);
+seedDefaultMenuIfEmpty().then(loadMenu);
 setInterval(()=>loadOrders(false),5000);
 </script>
 </body>
